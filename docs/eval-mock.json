@@ -1,0 +1,227 @@
+{
+  "settings": {
+    "model": "mock"
+  },
+  "rows": [
+    {
+      "index": 1,
+      "kp": "loop",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 70.8,
+      "exercise_id": "ffdb6b8e61ae446b877b2131f3ee15ac",
+      "warnings": []
+    },
+    {
+      "index": 2,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 38.0,
+      "exercise_id": "0314b48037fd44c9bfad2da3b0b7337c",
+      "warnings": []
+    },
+    {
+      "index": 3,
+      "kp": "loop",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 37.0,
+      "exercise_id": "7a954bc0f9a04d97bd85b27c8f48f24c",
+      "warnings": []
+    },
+    {
+      "index": 4,
+      "kp": "array",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.9,
+      "exercise_id": "2eed0b409f354867878345ed55d726a2",
+      "warnings": []
+    },
+    {
+      "index": 5,
+      "kp": "loop",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.9,
+      "exercise_id": "1dfa57fdc67041f38b342ec4082002ee",
+      "warnings": []
+    },
+    {
+      "index": 6,
+      "kp": "array",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 40.0,
+      "exercise_id": "84e5c6a895fa40688d5d7e799fb72b06",
+      "warnings": []
+    },
+    {
+      "index": 7,
+      "kp": "loop",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 35.9,
+      "exercise_id": "662fe3286e404b8a98978fe117f0ea21",
+      "warnings": []
+    },
+    {
+      "index": 8,
+      "kp": "array",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.7,
+      "exercise_id": "93212db5a4dc4b38987f26b31133663c",
+      "warnings": []
+    },
+    {
+      "index": 9,
+      "kp": "loop",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.4,
+      "exercise_id": "b324720d00fd457fa896bd560589a192",
+      "warnings": []
+    },
+    {
+      "index": 10,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "code",
+      "ok": true,
+      "attempts": 1,
+      "ms": 416.0,
+      "exercise_id": "d48344cf47dd4392859745016740b3f1",
+      "warnings": []
+    },
+    {
+      "index": 11,
+      "kp": "loop",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.9,
+      "exercise_id": "2a7fd0da395d44079b2c883eb22f7ed4",
+      "warnings": []
+    },
+    {
+      "index": 12,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "code",
+      "ok": true,
+      "attempts": 1,
+      "ms": 322.2,
+      "exercise_id": "236305fe0a944957aa2ebfce8d953a70",
+      "warnings": []
+    },
+    {
+      "index": 13,
+      "kp": "loop",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.4,
+      "exercise_id": "766d1d55d9214fafbaf48b88739de144",
+      "warnings": []
+    },
+    {
+      "index": 14,
+      "kp": "array",
+      "difficulty": 2,
+      "type": "code",
+      "ok": true,
+      "attempts": 1,
+      "ms": 327.2,
+      "exercise_id": "c6f7d6d274fa467388b87da02bb4c8aa",
+      "warnings": []
+    },
+    {
+      "index": 15,
+      "kp": "loop",
+      "difficulty": 2,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 43.5,
+      "exercise_id": "fedb8a5613f749f0ae9c16bfdbfe16b6",
+      "warnings": []
+    },
+    {
+      "index": 16,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 37.7,
+      "exercise_id": "7179ad51f9ab45b8908dc8ccd10b3767",
+      "warnings": []
+    },
+    {
+      "index": 17,
+      "kp": "loop",
+      "difficulty": 3,
+      "type": "code",
+      "ok": true,
+      "attempts": 1,
+      "ms": 322.4,
+      "exercise_id": "ff5655cbdbf040fcb8ed8116f86d9b99",
+      "warnings": []
+    },
+    {
+      "index": 18,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.8,
+      "exercise_id": "a32785bf593c48a7a06a62affb279a81",
+      "warnings": []
+    },
+    {
+      "index": 19,
+      "kp": "loop",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.6,
+      "exercise_id": "e8ae8530118f4ad996e074b59b4cd74c",
+      "warnings": []
+    },
+    {
+      "index": 20,
+      "kp": "array",
+      "difficulty": 3,
+      "type": "single_choice",
+      "ok": true,
+      "attempts": 1,
+      "ms": 36.1,
+      "exercise_id": "125fe5a02149437f8a433b743162b414",
+      "warnings": []
+    }
+  ]
+}

@@ -2,7 +2,14 @@
 __pycache__/
 *.py[cod]
 venv/
+.venv/
 .env
+
+# Test
+.pytest_cache/
+
+# 编译产物
+*.exe
 
 # VS Code
 .vscode/
