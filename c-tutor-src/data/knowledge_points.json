@@ -1,0 +1,610 @@
+{
+  "version": "1.0.0",
+  "subject": "C语言程序设计",
+  "scope": "大一《C语言程序设计》期末复习，18个知识点，题型限定为可自动判定的客观题",
+  "updated_at": "2026-12-01",
+  "groups": [
+    {
+      "id": "G1",
+      "name": "基础语法",
+      "kp_ids": [
+        "C01",
+        "C02",
+        "C03"
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "流程控制",
+      "kp_ids": [
+        "C04",
+        "C05"
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "函数",
+      "kp_ids": [
+        "C06",
+        "C07"
+      ]
+    },
+    {
+      "id": "G4",
+      "name": "数组与字符串",
+      "kp_ids": [
+        "C08",
+        "C09",
+        "C10"
+      ]
+    },
+    {
+      "id": "G5",
+      "name": "指针",
+      "kp_ids": [
+        "C11",
+        "C12",
+        "C13"
+      ]
+    },
+    {
+      "id": "G6",
+      "name": "构造类型与内存",
+      "kp_ids": [
+        "C14",
+        "C15"
+      ]
+    },
+    {
+      "id": "G7",
+      "name": "文件与综合",
+      "kp_ids": [
+        "C16",
+        "C17",
+        "C18"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "C01",
+      "name": "数据类型与变量",
+      "en": "types_and_variables",
+      "group": "G1",
+      "order": 1,
+      "description": "整型/浮点型/字符型的取值范围、存储大小(sizeof)、类型转换与整型除法、const/static 修饰。考察学生是否理解'变量的类型决定了它怎么存、怎么算'。",
+      "keywords": [
+        "int",
+        "float",
+        "double",
+        "char",
+        "sizeof",
+        "类型转换",
+        "整型除法",
+        "溢出",
+        "const",
+        "static"
+      ],
+      "common_errors": [
+        "7/2 期望 3.5 实际 3",
+        "char 与 int 混用导致字符输出成数字",
+        "float 用 == 比较"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "fill_blank",
+        "output_prediction"
+      ],
+      "base_difficulty": 1
+    },
+    {
+      "id": "C02",
+      "name": "运算符与表达式",
+      "en": "operators",
+      "group": "G1",
+      "order": 2,
+      "description": "算术/关系/逻辑/赋值运算符、优先级与结合性、++与--的前后置区别、短路求值、三目运算符、赋值与相等的混淆。核心是'表达式按什么顺序、以什么值参与运算'。",
+      "keywords": [
+        "++",
+        "--",
+        "优先级",
+        "短路",
+        "&&",
+        "||",
+        "三目",
+        "?:",
+        "赋值",
+        "==",
+        "=",
+        "逗号表达式"
+      ],
+      "common_errors": [
+        "if(a=5) 把赋值当比较",
+        "i++ 与 ++i 结果混淆",
+        "a>b?a:b>c?b:c 优先级判断错",
+        "以为 && 两边都会执行"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "output_prediction",
+        "fill_blank"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C03",
+      "name": "格式化输入输出",
+      "en": "io",
+      "group": "G1",
+      "order": 3,
+      "description": "printf/scanf 的格式符匹配、scanf 需要取地址符、宽度与精度控制、输入缓冲区残留(回车被下一个 getchar/scanf 读走)。核心是'格式符与变量类型必须严格对应'。",
+      "keywords": [
+        "printf",
+        "scanf",
+        "格式符",
+        "%d",
+        "%f",
+        "%lf",
+        "%s",
+        "%c",
+        "&",
+        "getchar",
+        "缓冲区",
+        "putchar"
+      ],
+      "common_errors": [
+        "scanf 漏写 & 导致崩溃",
+        "double 用 %f 读入得到 0",
+        "输入后残留回车被 getchar 读走"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "fill_blank",
+        "single_choice"
+      ],
+      "base_difficulty": 1
+    },
+    {
+      "id": "C04",
+      "name": "分支结构",
+      "en": "branch",
+      "group": "G2",
+      "order": 4,
+      "description": "if/else 的配对(悬空 else)、条件表达式的真假判定、switch 的整型常量要求与 break 穿透、default 位置。核心是'哪个 else 属于哪个 if、switch 会往哪里跑'。",
+      "keywords": [
+        "if",
+        "else",
+        "switch",
+        "case",
+        "break",
+        "default",
+        "悬空else",
+        "嵌套if"
+      ],
+      "common_errors": [
+        "悬空 else 配对错",
+        "switch 漏 break 导致穿透",
+        "case 后写浮点数或变量"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "fill_blank"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C05",
+      "name": "循环结构",
+      "en": "loop",
+      "group": "G2",
+      "order": 5,
+      "description": "for/while/do-while 的语法与执行次数、循环边界(从0还是1、<还是<=)、break 与 continue 的作用范围、嵌套循环的跳出层数、循环变量在循环外是否可用。",
+      "keywords": [
+        "for",
+        "while",
+        "do-while",
+        "break",
+        "continue",
+        "嵌套循环",
+        "死循环",
+        "边界",
+        "循环次数"
+      ],
+      "common_errors": [
+        "i<=n 多跑一次导致越界",
+        "continue 后忘了 i++ 造成死循环",
+        "嵌套循环里 break 以为能跳出两层"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "error_finding"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C06",
+      "name": "函数定义与调用",
+      "en": "function_basics",
+      "group": "G3",
+      "order": 6,
+      "description": "函数的声明与定义、返回值类型与 return、void 函数、形参与实参的个数和类型匹配、函数原型缺失导致的隐式声明。核心是'编译器在调用点需要先知道函数长什么样'。",
+      "keywords": [
+        "函数",
+        "声明",
+        "定义",
+        "return",
+        "void",
+        "形参",
+        "实参",
+        "原型",
+        "隐式声明"
+      ],
+      "common_errors": [
+        "函数写在 main 之后未声明导致 implicit declaration",
+        "void 函数里写 return 值",
+        "实参与形参类型不匹配"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "error_finding",
+        "fill_blank"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C07",
+      "name": "参数传递与作用域",
+      "en": "scope_and_params",
+      "group": "G3",
+      "order": 7,
+      "description": "C 语言的值传递(形参是实参的副本)、局部变量/全局变量/static 局部变量的生命周期与可见性、同名变量遮蔽。核心是'函数里改的到底是不是原来那个变量'。",
+      "keywords": [
+        "值传递",
+        "形参",
+        "局部变量",
+        "全局变量",
+        "static",
+        "作用域",
+        "生命周期",
+        "遮蔽",
+        "extern"
+      ],
+      "common_errors": [
+        "在函数里改形参以为能改变 main 中的变量",
+        "以为 static 局部变量每次调用都重新初始化",
+        "全局与局部同名时分不清用哪个"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "fill_blank"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C08",
+      "name": "一维数组",
+      "en": "array_1d",
+      "group": "G4",
+      "order": 8,
+      "description": "数组的定义与初始化(部分初始化补0)、下标从0开始与越界、遍历、数组作为函数参数时退化为指针、sizeof 数组与 sizeof 指针的区别、排序与查找的基本写法。",
+      "keywords": [
+        "数组",
+        "下标",
+        "越界",
+        "初始化",
+        "sizeof",
+        "退化为指针",
+        "遍历",
+        "冒泡排序",
+        "二分查找"
+      ],
+      "common_errors": [
+        "a[n] 越界写成 <=n",
+        "数组传参后 sizeof 得到指针大小",
+        "以为未初始化的元素是随机非0值"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "error_finding"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C09",
+      "name": "二维数组与矩阵",
+      "en": "array_2d",
+      "group": "G4",
+      "order": 9,
+      "description": "二维数组的行列与内存布局(按行存储)、初始化的省略规则、作为函数形参时必须写列数、双重循环遍历顺序、矩阵转置与对角线处理。",
+      "keywords": [
+        "二维数组",
+        "矩阵",
+        "行",
+        "列",
+        "a[i][j]",
+        "转置",
+        "按行存储",
+        "形参列数"
+      ],
+      "common_errors": [
+        "行列下标写反",
+        "形参写成 int a[][] 编译报错",
+        "把 a[2][3] 当成第3行第4列"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "fill_blank",
+        "single_choice"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C10",
+      "name": "字符数组与字符串",
+      "en": "string",
+      "group": "G4",
+      "order": 10,
+      "description": "字符串以 '\\0' 结尾、字符数组容量必须容纳结尾符、strlen 与 sizeof 的差别、strcpy/strcat/strcmp 的使用、字符与数字的 ASCII 转换、gets 的不安全性。",
+      "keywords": [
+        "字符串",
+        "字符数组",
+        "\\0",
+        "strlen",
+        "sizeof",
+        "strcpy",
+        "strcmp",
+        "strcat",
+        "gets",
+        "ASCII"
+      ],
+      "common_errors": [
+        "char s[5]=\"hello\" 空间不足没有结尾符",
+        "用 == 比较两个字符串",
+        "strlen 与 sizeof 混淆"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "fill_blank"
+      ],
+      "base_difficulty": 2
+    },
+    {
+      "id": "C11",
+      "name": "指针基础",
+      "en": "pointer_basics",
+      "group": "G5",
+      "order": 11,
+      "description": "指针变量的定义、取地址 & 与解引用 *、空指针与野指针、指针的算术运算(按所指类型大小移动)、指针自身的大小。核心是'指针存的是地址，类型决定解引用时读几个字节'。",
+      "keywords": [
+        "指针",
+        "地址",
+        "&",
+        "*",
+        "NULL",
+        "野指针",
+        "指针运算",
+        "p+1",
+        "sizeof"
+      ],
+      "common_errors": [
+        "未初始化指针直接 *p=10",
+        "以为 p+1 只加 1 个字节",
+        "把指针大小当成所指类型的大小"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "output_prediction",
+        "fill_blank"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C12",
+      "name": "指针与数组",
+      "en": "pointer_and_array",
+      "group": "G5",
+      "order": 12,
+      "description": "数组名退化为首元素地址、a[i] 与 *(a+i) 的等价性、用指针遍历数组的边界、字符串常量与字符数组的区别(能否修改)。",
+      "keywords": [
+        "数组名",
+        "首地址",
+        "*(a+i)",
+        "a[i]",
+        "指针遍历",
+        "字符串常量",
+        "只读",
+        "段错误"
+      ],
+      "common_errors": [
+        "用 <= 做指针遍历边界多走一步",
+        "修改字符串常量导致段错误",
+        "以为数组名可以被赋值"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "error_finding"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C13",
+      "name": "指针与函数",
+      "en": "pointer_and_function",
+      "group": "G5",
+      "order": 13,
+      "description": "用指针作参数在函数内修改实参、函数返回指针的风险(不能返回局部变量地址)、函数指针的声明与调用、二级指针的使用场景。",
+      "keywords": [
+        "指针作参数",
+        "swap",
+        "返回指针",
+        "函数指针",
+        "二级指针",
+        "局部变量地址"
+      ],
+      "common_errors": [
+        "想交换两个数却只传了值",
+        "函数返回局部数组的地址",
+        "函数指针声明读不懂"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "error_finding"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C14",
+      "name": "结构体",
+      "en": "struct",
+      "group": "G6",
+      "order": 14,
+      "description": "结构体的定义与 typedef、成员访问的 . 与 -> 区别、嵌套结构体、结构体数组与排序、结构体作为函数参数(值传递会整体拷贝)。",
+      "keywords": [
+        "struct",
+        "typedef",
+        "成员",
+        ".",
+        "->",
+        "结构体数组",
+        "嵌套",
+        "拷贝"
+      ],
+      "common_errors": [
+        "结构体指针用 . 访问成员",
+        "定义结尾漏分号",
+        "以为结构体传参是引用传递"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "fill_blank",
+        "error_finding"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C15",
+      "name": "动态内存管理",
+      "en": "dynamic_memory",
+      "group": "G6",
+      "order": 15,
+      "description": "malloc/calloc/realloc/free 的配对使用、分配大小要含结尾符、内存泄漏、释放后继续使用(悬垂指针)、重复释放、返回局部变量的地址。",
+      "keywords": [
+        "malloc",
+        "calloc",
+        "realloc",
+        "free",
+        "内存泄漏",
+        "悬垂指针",
+        "堆",
+        "分配大小"
+      ],
+      "common_errors": [
+        "malloc 后忘记 free",
+        "free 之后继续访问",
+        "分配 n 字节却存了 n+1 个字符"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "error_finding",
+        "fill_blank"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C16",
+      "name": "文件操作",
+      "en": "file_io",
+      "group": "G7",
+      "order": 16,
+      "description": "fopen 的模式(r/w/a 与是否带 b)、返回值判空、fprintf/fscanf/fgets 的用法、feof 的正确使用位置、fclose 刷新缓冲区。",
+      "keywords": [
+        "fopen",
+        "fclose",
+        "fprintf",
+        "fscanf",
+        "fgets",
+        "feof",
+        "文件指针",
+        "缓冲区"
+      ],
+      "common_errors": [
+        "fopen 返回 NULL 未判断",
+        "用 while(!feof(fp)) 导致最后一行读两遍",
+        "忘记 fclose 导致数据未落盘"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "error_finding",
+        "fill_blank"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C17",
+      "name": "递归",
+      "en": "recursion",
+      "group": "G7",
+      "order": 17,
+      "description": "递归的基准情形(终止条件)、递归表达式、调用栈与深度、递归与迭代的转换、重复子问题的性能问题(如朴素斐波那契)、递归执行顺序的推导。",
+      "keywords": [
+        "递归",
+        "终止条件",
+        "基准情形",
+        "调用栈",
+        "栈溢出",
+        "汉诺塔",
+        "阶乘",
+        "斐波那契"
+      ],
+      "common_errors": [
+        "缺少终止条件导致栈溢出",
+        "终止条件写错导致多算一层",
+        "朴素递归求斐波那契效率极低"
+      ],
+      "typical_qtypes": [
+        "output_prediction",
+        "single_choice",
+        "fill_blank"
+      ],
+      "base_difficulty": 3
+    },
+    {
+      "id": "C18",
+      "name": "综合应用与常见错误",
+      "en": "misc_and_bugs",
+      "group": "G7",
+      "order": 18,
+      "description": "兜底知识点：跨多个知识点的综合性错误、无法明确归入单一知识点的题目，以及低频考点(预处理与宏、位运算、链表基本操作、无符号数陷阱、未初始化变量、越界与野指针导致的不确定行为)。分类器无法判断时必须归入此类并降低置信度。",
+      "keywords": [
+        "宏",
+        "#define",
+        "位运算",
+        "链表",
+        "无符号",
+        "未初始化",
+        "越界",
+        "段错误",
+        "不确定行为",
+        "综合"
+      ],
+      "common_errors": [
+        "宏参数未加括号导致展开错误",
+        "无符号数做倒序循环条件恒真",
+        "链表操作断链导致死循环"
+      ],
+      "typical_qtypes": [
+        "single_choice",
+        "error_finding",
+        "output_prediction"
+      ],
+      "base_difficulty": 3
+    }
+  ]
+}
