@@ -1,0 +1,50 @@
+[
+  {
+    "id": "var_type",
+    "name": "变量与数据类型",
+    "description": "int/float/double/char 的定义、取值范围、sizeof、类型转换",
+    "common_errors": ["整数除法丢失小数", "float 精度不足", "char 与整数混用", "超出取值范围溢出"]
+  },
+  {
+    "id": "operator",
+    "name": "运算符与表达式",
+    "description": "算术、关系、逻辑、赋值、自增自减、优先级与结合性",
+    "common_errors": ["i++ 与 ++i 混用", "= 与 == 混淆", "逻辑短路理解错误", "优先级写错导致结果不同"]
+  },
+  {
+    "id": "io",
+    "name": "输入输出：printf 与 scanf",
+    "description": "格式控制符、scanf 取地址、缓冲区与换行处理",
+    "common_errors": ["scanf 忘记 &", "格式符与变量类型不匹配", "%d 读 double", "多个输入之间缺少分隔处理"]
+  },
+  {
+    "id": "branch",
+    "name": "分支结构",
+    "description": "if/else、switch、条件表达式，以及边界判断",
+    "common_errors": ["if 后多写分号", "else 悬空匹配错误", "switch 漏 break", "浮点数直接用 == 比较"]
+  },
+  {
+    "id": "loop",
+    "name": "循环结构",
+    "description": "for/while/do-while、循环变量、嵌套循环、break 与 continue",
+    "common_errors": ["循环边界差一（off-by-one）", "死循环", "continue 跳过了循环变量更新", "嵌套循环变量混用"]
+  },
+  {
+    "id": "array",
+    "name": "一维数组",
+    "description": "定义、初始化、下标访问、遍历、求最值与下标越界",
+    "common_errors": ["下标从 1 开始导致越界", "数组长度用变量", "未初始化就累加", "越界写入不易察觉"]
+  },
+  {
+    "id": "string",
+    "name": "字符数组与字符串",
+    "description": "char 数组、'\\0' 结尾、strlen/strcpy/strcmp、字符串遍历",
+    "common_errors": ["忘记 '\\0'", "用 = 赋值字符串", "strlen 与 sizeof 混淆", "scanf %s 遇空格截断"]
+  },
+  {
+    "id": "function",
+    "name": "函数",
+    "description": "定义、声明、参数传递（值传递）、返回值、递归入门",
+    "common_errors": ["值传递误以为能改变实参", "缺少函数声明", "递归缺少终止条件", "返回值类型不匹配"]
+  }
+]
