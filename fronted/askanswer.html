@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>知识点问答 - C 语言助教</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>知识点问答</h1>
+
+  <p>输入你的 C 语言问题：</p >
+  <textarea id="question" rows="4" placeholder="例如：指针和数组有什么区别？"></textarea>
+  <br>
+  <button onclick="ask()">发送</button>
+
+  <h2>回答</h2>
+  <div id="answer"></div>
+
+  <p><a href="index.html">返回首页</a ></p >
+
+<script>
+function ask() {
+  var q = document.getElementById('question').value;
+  document.getElementById('answer').innerText = '思考中...';
+
+  fetch('http://127.0.0.1:8001/ask', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({question: q})
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    document.getElementById('answer').innerText = data.answer;
+  })
+  .catch(function(e) {
+    document.getElementById('answer').innerText = '出错了：' + e;
+  });
+}
+</script>
+</body>
+</html>

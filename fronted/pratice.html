@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>巩固练习 - C 语言助教</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>巩固练习</h1>
+
+  <label>知识点：</label>
+  <select id="kpSelect"></select>
+  <button onclick="generate()">出题</button>
+  <button onclick="generateFromWeak()">按我的错题出题</button>
+
+  <p id="weakTip"></p >
+
+  <pre id="question"></pre>
+  <input type="text" id="myAnswer">
+  <button onclick="submitAnswer()">提交答案</button>
+  <p id="result"></p >
+  <p id="explain"></p >
+
+  <p><a href="index.html">返回首页</a ></p >
+
+<script>
+var currentQuestion = null;
+var currentKp = '';  // 当前题目所属知识点（用于记录掌握度）
+var weakKps = [];
+
+// 错题里的英文代号 -> 中文知识点名
+var KP_CN = {
+  array: '数组', string: '字符串', function: '函数', loop: '循环',
+  branch: '分支', var_type: '变量类型', io: '输入输出', operator: '运算符'
+};
+
+/* ============================================================
+   【题库位置】题目已移除，按下面格式在这里填题：
+     知识点名称: [ { q: 题目, options: 选项数组, answer: 答案字母, explain: 解析 } ]
+   ============================================================ */
+var BANK = {
+};
+
+// 填充下拉框：有错题的知识点排前面，并标注
+function fillSelect() {
+  var sel = document.getElementById('kpSelect');
+  var names = Object.keys(BANK);
+  names.sort(function(a, b) {
+    return (weakKps.indexOf(b) >= 0 ? 1 : 0) - (weakKps.indexOf(a) >= 0 ? 1 : 0);
+  });
+  names.forEach(function(name) {
+    var op = document.createElement('option');
+    op.value = name;
+    op.text = weakKps.indexOf(name) >= 0 ? name + '（有错题）' : name;
+    sel.appendChild(op);
+  });
+}
+
+// 打开页面：填下拉框 + 尝试读取错题知识点
+window.onload = function() {
+  fillSelect();
+
+  fetch('http://127.0.0.1:8001/wrong-questions?limit=50')
+  .then(function(r) { return r.json(); })
+  .then(function(list) {
+    if (Array.isArray(list)) {
+      list.forEach(function(item) {
+        var cn = KP_CN[item.knowledge_point_id];
+        if (cn && weakKps.indexOf(cn) < 0) weakKps.push(cn);
+      });
+    }
+    if (weakKps.length > 0) {
+      document.getElementById('weakTip').innerText =
+        '检测到你的错题涉及：' + weakKps.join('、') + '。点"按我的错题出题"可针对这些知识点练习。';
+    }
+  })
+  .catch(function() {
+    document.getElementById('weakTip').innerText = '（未读取到错题，可手动选知识点出题）';
+  });
+};
+
+// 普通出题：按选中的知识点
+function generate() {
+  var kp = document.getElementById('kpSelect').value;
+  currentKp = kp;
+  showQuestion(BANK[kp]);
+}
+
+// 按错题出题：只从错题涉及的知识点里随机抽
+function generateFromWeak() {
+  if (weakKps.length === 0) {
+    alert('还没读到错题知识点，请确认 8001 服务已启动，且已录入错题');
+    return;
+  }
+  var kp = weakKps[Math.floor(Math.random() * weakKps.length)];
+  document.getElementById('kpSelect').value = kp;
+  currentKp = kp;
+  showQuestion(BANK[kp]);
+}
+
+// 显示一道题
+function showQuestion(list) {
+  if (!list || list.length === 0) {
+    document.getElementById('question').innerText = '题库为空，请在代码里填写题目';
+    return;
+  }
+  currentQuestion = list[Math.floor(Math.random() * list.length)];
+  var text = currentQuestion.q + '\n\n' + currentQuestion.options.join('\n');
+  document.getElementById('question').innerText = text;
+  document.getElementById('result').innerText = '';
+  document.getElementById('explain').innerText = '';
+}
+
+// 提交答案：本地判断对错，并把结果存到浏览器本地
+function submitAnswer() {
+  if (!currentQuestion) {
+    alert('请先点出题');
+    return;
+  }
+  var ans = document.getElementById('myAnswer').value.trim().toUpperCase();
+  var correct = (ans === currentQuestion.answer);
+  if (correct) {
+    document.getElementById('result').innerText = '答对了！';
+  } else {
+    document.getElementById('result').innerText = '答错了，正确答案：' + currentQuestion.answer;
+  }
+  document.getElementById('explain').innerText = currentQuestion.explain;
+  saveResult(currentKp, correct);
+}
+
+// 把答题结果存到浏览器本地（localStorage），供统计页读取
+function saveResult(kp, correct) {
+  if (!kp) return;
+  var data = {};
+  try {
+    var raw = localStorage.getItem('c_tutor_progress');
+    if (raw) data = JSON.parse(raw);
+  } catch (e) {}
+  if (!data[kp]) data[kp] = {total: 0, correct: 0};
+  data[kp].total++;
+  if (correct) data[kp].correct++;
+  try {
+    localStorage.setItem('c_tutor_progress', JSON.stringify(data));
+  } catch (e) {
+    alert('进度保存失败：' + e.message);
+  }
+}
+</script>
+</body>
+</html>

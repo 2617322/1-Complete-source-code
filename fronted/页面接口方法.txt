@@ -1,0 +1,19 @@
+两个服务开两个终端，各启动各的。
+
+#8000 服务（C：刷题、统计接口）
+
+在 PowerShell 里粘贴：
+
+cd C:\Users\lenovo\Desktop\1-Complete-source-code-main
+
+uvicorn app.main:app --port 8000 --reload
+
+#8001服务（A：问答、错题接口）
+
+另开一个PowerShell终端窗口（Win + R → 输入 `powershell` → 回车），粘贴：
+
+cd C:\Users\lenovo\Desktop\1-Complete-source-code-main\c-tutor-src
+
+uvicorn app.main:app --port 8001 --reload
+
+

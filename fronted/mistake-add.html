@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>错题录入 - C 语言助教</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>错题录入</h1>
+
+  <p>题目：<input id="question_text" type="text" placeholder="例如：printf(\"%d\", a[0]) 输出什么？"></p >
+  <p>我的答案：<input id="my_answer" type="text"></p >
+  <p>正确答案：<input id="correct_answer" type="text"></p >
+  <p>错因：<input id="error_reason" type="text"></p >
+  <p>知识点：<select id="knowledge_point_id">
+    <option value="array">数组</option>
+    <option value="string">字符串</option>
+    <option value="function">函数</option>
+    <option value="loop">循环</option>
+    <option value="branch">分支</option>
+    <option value="var_type">变量类型</option>
+    <option value="io">输入输出</option>
+    <option value="operator">运算符</option>
+  </select></p >
+
+  <button onclick="addWrong()">提交</button>
+  <p id="msg"></p >
+
+  <p><a href="index.html">返回首页</a ></p >
+
+<script>
+function addWrong() {
+  var body = {
+    question_text: document.getElementById('question_text').value,
+    my_answer: document.getElementById('my_answer').value,
+    correct_answer: document.getElementById('correct_answer').value,
+    error_reason: document.getElementById('error_reason').value,
+    knowledge_point_id: document.getElementById('knowledge_point_id').value
+  };
+
+  fetch('http://127.0.0.1:8001/wrong-question', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  })
+  .then(function(r) {
+    if (!r.ok) {
+      return r.json().then(function(err) {
+        throw new Error(JSON.stringify(err.detail));
+      });
+    }
+    return r.json();
+  })
+  .then(function(data) {
+    document.getElementById('msg').innerText = '保存成功！';
+  })
+  .catch(function(e) {
+    document.getElementById('msg').innerText = '保存失败：' + e.message;
+  });
+}
+</script>
+</body>
+</html>

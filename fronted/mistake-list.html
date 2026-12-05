@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>错题列表 - C 语言助教</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>错题列表</h1>
+
+  <button onclick="loadList()">刷新列表</button>
+  <div id="list"></div>
+
+  <p><a href="index.html">返回首页</a ></p >
+
+<script>
+var KP = {
+  array: '数组', string: '字符串', function: '函数', loop: '循环',
+  branch: '分支', var_type: '变量类型', io: '输入输出', operator: '运算符'
+};
+
+function loadList() {
+  var box = document.getElementById('list');
+  box.innerHTML = '加载中...';
+
+  fetch('http://127.0.0.1:8001/wrong-questions?limit=50')
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.length === 0) {
+      box.innerHTML = '暂无错题，先去录一道吧';
+      return;
+    }
+    var html = '';
+    data.forEach(function(item) {
+      html += '<div class="card">';
+      html += '<p><b>题目：</b>' + item.question_text + '</p >';
+      html += '<p><b>我的答案：</b>' + item.my_answer + '</p >';
+      html += '<p><b>正确答案：</b>' + item.correct_answer + '</p >';
+      html += '<p><b>错因：</b>' + item.error_reason + '</p >';
+      html += '<p><b>知识点：</b>' + (KP[item.knowledge_point_id] || item.knowledge_point_id) + '</p >';
+      html += '<p><b>时间：</b>' + item.created_at + '</p >';
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  })
+  .catch(function(e) {
+    box.innerHTML = '出错了：' + e;
+  });
+}
+
+loadList();
+</script>
+</body>
+</html>

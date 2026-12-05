@@ -1,0 +1,77 @@
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<h1>学习统计</h1>
+<pre id="stats"></pre>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>学习统计 - C 语言助教</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <p>下面是本机记录的练习情况，正确率低的知识点就是薄弱点：</p >
+
+   <button onclick="clearStats()">清空记录</button>
+
+  <div id="stats"></div>
+
+  <p><a href="index.html">返回首页</a ></p >
+
+<script>
+function loadStats() {
+  var box = document.getElementById('stats');
+  var data = {};
+  try {
+    var raw = localStorage.getItem('c_tutor_progress');
+    if (raw) data = JSON.parse(raw);
+  } catch (e) {}
+
+  var kps = Object.keys(data);
+  if (kps.length === 0) {
+    box.innerHTML = '<p>暂无练习记录，先去"巩固练习"做几道题吧。</p >';
+    return;
+  }
+
+  var html = '<table border="1" cellpadding="8" cellspacing="0">';
+  html += '<tr><th>知识点</th><th>练习次数</th><th>答对次数</th><th>正确率</th><th>掌握情况</th></tr>';
+
+  kps.forEach(function(kp) {
+    var d = data[kp];
+    var rate = d.total > 0 ? Math.round(d.correct * 100 / d.total) : 0;
+    var level;
+    var color;
+    if (rate >= 80) {
+      level = '掌握较好';
+      color = 'green';
+    } else if (rate >= 60) {
+      level = '基本掌握';
+      color = '#c8a000';
+    } else {
+      level = '薄弱，需加强';
+      color = 'red';
+    }
+    html += '<tr>';
+    html += '<td>' + kp + '</td>';
+    html += '<td>' + d.total + '</td>';
+    html += '<td>' + d.correct + '</td>';
+    html += '<td>' + rate + '%</td>';
+    html += '<td style="color:' + color + '"><b>' + level + '</b></td>';
+    html += '</tr>';
+  });
+  html += '</table>';
+
+  box.innerHTML = html;
+}
+
+function clearStats() {
+  if (!confirm('确定清空所有练习记录吗？')) return;
+  localStorage.removeItem('c_tutor_progress');
+  loadStats();
+}
+
+loadStats();
+</script>
+</body>
+</html>
