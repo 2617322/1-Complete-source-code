@@ -174,6 +174,8 @@ uvicorn app.main:app --port 8001 --reload
 **C 服务（出题 / 判题，端口 8000）**：
 
 ```bash
+#另开一终端运行
+cd .. #返回上一级,在文件根目录运行
 uvicorn app.main:app --port 8000 --reload
 ```
 
@@ -185,12 +187,10 @@ http://127.0.0.1:8000/docs
 ```
 
 ### 4.7 打开前端
-
-前端为静态 HTML，双击即可用浏览器打开，无需构建、无需安装前端依赖。
-
-- 问答、录错题、错题列表：需 A 服务（8001）已启动。
-- 巩固练习、学习统计：不依赖后端，双击即可演示。
-- B 模块页面可用标准库服务器：`python scripts/serve.py`；有 FastAPI 时也可走 `uvicorn app.main:app --port 8000`。
+```bash
+#另开一终端运行
+streamlit run frontend/app.py
+```
 
 ### 4.8 无 API Key 的离线演示
 
