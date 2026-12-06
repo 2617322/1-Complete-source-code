@@ -1,10 +1,16 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+# 将当前文件所在目录的上一级（项目根目录）加入 sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 """Streamlit 多页应用入口。
 
 启动：
     streamlit run frontend/app.py
 """
 
-from __future__ import annotations
+
 
 import streamlit as st
 

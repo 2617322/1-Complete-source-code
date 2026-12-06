@@ -1,0 +1,36 @@
+services:
+  # 后端服务
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    # 等 /api/health 就绪后再启动前端，避免页面先加载造成瞬时连接失败
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    # 如果你的数据库文件在本地，这里可以直接映射数据
+
+  # 前端服务
+  frontend:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    environment:
+      # 告诉前端，后端在同一个网络里，名字叫 backend
+      - BACKEND_URL=http://backend:8000 
+    # 覆盖 Dockerfile 里的默认启动命令，改为启动 Streamlit
+    command: streamlit run frontend/app.py --server.port=8501 --server.address=0.0.0.0
+    depends_on:
+      backend:
+        condition: service_healthy

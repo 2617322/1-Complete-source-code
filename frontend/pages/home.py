@@ -35,7 +35,11 @@ col3.metric("后端", "在线" if backend_online else "离线")
 col4.metric("模型模式", "离线演示" if config.get("offline_mode") else "真实模型")
 
 if not backend_online:
-    st.error(f"后端没有响应：{API_BASE}。请先运行 `bash run.sh` 或 `run.bat`。")
+    st.error(
+        f"后端没有响应：{API_BASE}。请确认后端已启动；"
+        "本地运行 `bash run.sh` / `run.bat`，"
+        "Docker 下检查前端容器的 `BACKEND_URL` 是否指向 `http://backend:8000`。"
+    )
 
 st.divider()
 st.subheader("开始学习")

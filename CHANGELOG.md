@@ -2,6 +2,12 @@
 
 ## 2026-12-06
 
+### Docker 前端联调修复
+- 修复 Docker Compose 下前端报“后端没有响应：http://127.0.0.1:8000”的问题：`frontend/common.py` 现在优先读取 Compose 注入的 `BACKEND_URL`（如 `http://backend:8000`），再兼容本地 `run.sh` 使用的 `C_TUTOR_API_BASE`，最后才回退到 `127.0.0.1:8000`。
+- 连接失败提示补充 Docker 排查信息，避免把“容器网络地址错误”误判为后端没启动。
+- `docker-compose.yml` 增加 backend healthcheck，并让 frontend 等 `service_healthy` 后再启动，避免首屏加载时后端尚未就绪。
+- README 增加 Docker 启动与 `BACKEND_URL` 排查说明。
+
 ### 后端合并
 - 将两个 FastAPI 后端合并为唯一入口 `main.py`（端口 8000），C 的 `/api/*` 与 A 的 `/ping`、`/config`、`/wrong-question`、`/weak-points`、`/generate-exercise`、`/judge`、`/ask`、`/wrong-questions` 路径全部保留。
 - 根目录误放的 A 入口 `main.py` 与 `database.py`、`models.py`、`llm_client.py`、`seed_data.py`、`services/` 移入 `legacy_backend/root_misfiled/`，不再形成第二个可启动入口。

@@ -11,8 +11,25 @@ import httpx
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-API_BASE = os.getenv("C_TUTOR_API_BASE", "http://127.0.0.1:8000").rstrip("/")
 CSS_FILE = Path(__file__).with_name("style.css")
+
+
+def resolve_api_base() -> str:
+    """决定后端地址。
+
+    Docker Compose 里前端和 backend 是两个容器，``127.0.0.1`` 会指向前端
+    自己；因此优先读取 Compose 注入的 ``BACKEND_URL``（例如
+    ``http://backend:8000``），再兼容本地启动脚本使用的
+    ``C_TUTOR_API_BASE``，最后才回退到本机开发默认值。
+    """
+    for env_name in ("BACKEND_URL", "C_TUTOR_API_BASE"):
+        value = os.getenv(env_name, "").strip()
+        if value:
+            return value.rstrip("/")
+    return "http://127.0.0.1:8000"
+
+
+API_BASE = resolve_api_base()
 
 
 class ApiError(RuntimeError):
@@ -47,7 +64,11 @@ def request(method: str, path: str, **kwargs: Any) -> Any:
             response = client.request(method, url, **kwargs)
     except httpx.RequestError as exc:
         raise ApiError(
-            f"无法连接后端 {API_BASE}。请先运行 bash run.sh（或 run.bat）。\n\n{exc}"
+            f"无法连接后端 {API_BASE}。\n"
+            "本地请确认已运行 bash run.sh（或 run.bat）；"
+            "Docker 请确认前端容器的 BACKEND_URL 指向 backend 服务"
+            "（例如 http://backend:8000）。\n\n"
+            f"{exc}"
         ) from exc
 
     if response.status_code >= 400:

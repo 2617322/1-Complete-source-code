@@ -73,6 +73,33 @@ run.bat
 > `run.sh` / `run.bat` 会同时启动后端和前端；按 `Ctrl+C` 会同时停止（`run.bat` 会关闭后端窗口）。
 > 如果端口被占用，可以设置环境变量：`BACKEND_PORT=8010 STREAMLIT_PORT=8510 bash run.sh`。
 
+### 1.4 Docker 启动
+
+```bash
+docker compose up --build
+```
+
+Docker 网络里前端不能写 `127.0.0.1` 访问后端，因此 `docker-compose.yml` 给 `frontend` 服务注入了：
+
+```yaml
+environment:
+  - BACKEND_URL=http://backend:8000
+```
+
+`frontend/common.py` 的解析顺序是：
+
+1. `BACKEND_URL`（Docker Compose）
+2. `C_TUTOR_API_BASE`（本地 `run.sh`）
+3. `http://127.0.0.1:8000`（本机默认）
+
+如果页面仍显示“无法连接后端”，先检查：
+
+```bash
+docker compose ps
+docker compose logs -f backend
+docker compose exec frontend python -c "import os; print(os.getenv('BACKEND_URL'))"
+```
+
 ---
 
 ## 2. 目录结构
@@ -223,17 +250,17 @@ loop     → C05    array    → C08    string → C10   function → C06
 pytest -q
 ```
 
-当前结果（Windows，无 gcc）：
+当前结果（Windows，已安装 gcc）：
 
 ```text
-36 passed, 6 skipped
+45 passed
 ```
 
-跳过的 6 条都是需要 C 编译器的编程题用例。`pytest.ini` 只收集根目录 `tests/`；`c-tutor-src/tests` 是合并前资料，不参与新测试。
+未安装 gcc 时，6 条编程题用例会自动跳过，其余测试仍会执行。`pytest.ini` 只收集根目录 `tests/`；`c-tutor-src/tests` 是合并前资料，不参与新测试。
 
 ### 编译器 / 编程题
 
-当前机器 `gcc` 不在 PATH，`/api/health` 返回 `compiler: false`。这会影响：
+Windows 开发机已安装 gcc，`/api/health` 返回 `compiler: true`。Docker 基础镜像默认不带 gcc，因此容器里的编程题提交会返回 **503 COMPILER_UNAVAILABLE**；如果需要在容器里判编程题，应在 Dockerfile 中额外安装 gcc。影响范围：
 
 - 编程题提交返回 **503 COMPILER_UNAVAILABLE**；
 - 选择题、填空题、问答、错题、统计均不受影响。
