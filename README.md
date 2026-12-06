@@ -189,6 +189,7 @@ http://127.0.0.1:8000/docs
 ### 4.7 打开前端
 ```bash
 #另开一终端运行
+#在文件根目录运行
 streamlit run frontend/app.py
 ```
 
