@@ -1,316 +1,400 @@
-# C 语言学习辅导 AI 助教
+# C 语言 AI 助教（C Tutor）
 
-一个面向《C 语言程序设计》的闭环学习助手：**知识点问答 → 错题归类 → 针对性练习 → 学习统计**。
-
-本项目原来有两个独立后端（C 的出题/判题、A 的错题/问答）和一组静态 HTML。现在已合并为：
-
-- **一个 FastAPI 应用**：`main.py`，端口 `8000`，保留原有全部 API 路径
-- **一个 Streamlit 多页应用**：`frontend/app.py`，端口 `8501`
-- **一个 SQLite 数据库**：`data/c_tutor.db`
-- **一个启动命令**：`bash run.sh`（Linux/macOS/Git Bash）或 `run.bat`（Windows）
+> 选题 B：学习辅导 AI 助教（C 语言方向）  
+> 面向 C 语言初学者的闭环式学习辅助系统：AI 问答 → 错题录入与归类 → 薄弱点统计 → 针对性练习 → 判题反馈 → 学习进度。
 
 ---
 
-## 1. 快速开始
+## 一、项目说明
 
-### 1.1 安装依赖
+### 1.1 项目背景与定位
 
-要求 Python **3.10+**（当前开发环境为 3.14.10）。
+通用大模型直接当助教，效果往往停留在“这道题答案是什么”。真正的学习过程需要重复：
+
+> 讲懂知识点 → 记下错题 → 针对薄弱点再练 → 看到进度
+
+本项目只服务《C 语言程序设计》一门课，不做一个“什么都能问”的通用助手。系统把大模型放进有约束的流水线中：知识点枚举、提示词约束、Pydantic 强校验、重试、自检、降级、人工复核、SQL 确定性统计、字符串精确判题，共同保证数据可信、演示可复现。
+
+### 1.2 做了什么
+
+系统覆盖课程要求的最小功能集（MVP）四项：
+
+| MVP | 本项目实现 |
+|---|---|
+| 知识点问答 | `POST /ask`，回答限定在 C 语言范围；无 API Key 时按规则降级 |
+| 错题录入与自动归类 | `POST /wrong-question` / `POST /api/mistakes`，支持题目、答案、错因、知识点；归类服务输出 `kp_id`、`qtype`、`confidence`、`evidence` |
+| 根据薄弱点生成练习 | `GET /weak-points` + `POST /generate-exercise` / `POST /api/exercises`，按错题分布和知识点出题，可作答、可判定 |
+| 学习进度 / 掌握度记录 | 错题数按知识点聚合；练习正确率写入 `localStorage`，统计页展示正确率与掌握程度 |
+
+### 1.3 面向场景
+
+- 学生课后录入 C 语言错题，系统自动归类到 18 个知识点之一。
+- 按知识点统计错题数量，输出薄弱点排名，作为针对性练习候选池。
+- 根据薄弱知识点和难度生成单选题、填空题、编程题。
+- 编程题通过 gcc 沙箱编译运行，按测试用例通过率给分。
+- 低置信度分类进入人工复核队列，确认后才进入掌握度统计。
+- 答辩现场支持 mock 假模型离线演示“出题 → 判题 → 422/503”链路；接真模型只改 `.env`。
+
+---
+
+## 二、团队分工
+
+| 角色 | 成员 | 主要职责 | 主要产出 |
+|---|---|---|---|
+| A 后端/数据库 | 曾凯悦 261732233 | FastAPI、SQLite、统计接口、判题函数、数据校验、LLM 调用封装 | `app/main.py`、`app/database.py`、`app/models.py`、`app/services/stats.py`、`app/services/judge.py`、`app/llm_client.py`、`seed_data.py` |
+| B 知识点体系与错题归类 | 金首齐 261735308 | 18 个知识点 JSON、示例错题、归类提示词、归类服务、标注规范、评测集与评测报告 | `data/knowledge_points.json`、`prompts/classify.md`、`app/services/classifier.py`、`app/services/llm_client.py`、`app/db/repository.py`、`docs/eval_report.md`、`docs/labeling_guide.md` |
+| C 出题与判题约束 | 黄振锋 261735309 | 出题提示词、`ExerciseResponse` 结构、422 校验、判题逻辑、gcc 沙箱、自检与重试 | `app/schemas.py`、`app/prompts.py`、`app/generator.py`、`app/judge.py`、`app/sandbox.py`、`scripts/eval_generation.py` |
+| D 前端/演示 | 高睿桐 261543307 | 6 个可视化页面、三个演示场景、现场操作、错题本/复核页体验、422/503 展示文案 | `frontend/index.html`、`asksanswer.html`、`mistake-add.html`、`mistake-list.html`、`practice.html`、`stats.html`、`style.css` |
+| E 工程化/测试/文档/协调 | 汤宇轩 261732226 | Docker、Git、README、测试清单、回归测试、CI、PPT 统稿 | `requirements.txt`、`Dockerfile`、`docker-compose.yml`、CI 配置、合并后的 README、项目文档 |
+
+> 注：B 模块的错题本/待确认页与 D 的前端 6 页面可并存；实际提交以仓库目录和 commit 记录为准。
+
+---
+
+## 三、技术栈与架构简述
+
+### 3.1 技术栈
+
+| 层次 | 技术 |
+|---|---|
+| 后端框架 | Python + FastAPI + Uvicorn |
+| 数据校验 | Pydantic |
+| 数据库 | SQLite，WAL 模式，短连接，自动建表 |
+| 大模型调用 | OpenAI 兼容接口 / DeepSeek，httpx，无 SDK 依赖；`.env` + `python-dotenv` |
+| 判题沙箱 | gcc 编译运行，超时/资源限制/目录隔离 |
+| 前端 | HTML5 + CSS3 + 原生 JavaScript（无框架、无构建）；可选 Streamlit |
+| 接口文档 | FastAPI 自动生成 Swagger（`/docs`） |
+| 测试 | pytest / unittest，monkeypatch 假模型，不联网可跑 |
+| 工程化 | requirements.txt、Dockerfile / docker-compose、CI 规划、评测脚本 |
+
+### 3.2 架构简述
+
+```text
+浏览器 / Streamlit（D 前端 6 页面、错题本、复核页）
+        │ fetch (HTTP / JSON)
+        ▼
+FastAPI 路由层
+  ├─ A 服务 :8001：/ask、/wrong-question、/wrong-questions、/weak-points
+  ├─ C 服务 :8000：/api/health、/api/knowledge-points、/api/exercises、/api/exercises/{id}/submit
+  ├─ B 归类：/api/mistakes、/api/mistakes/review、/api/mistakes/{id}/confirm
+        │
+        ▼
+服务层
+  ├─ A：SQLite 连接、SQL 聚合统计、判题归一化、Pydantic 强校验
+  ├─ B：classifier 归类、llm_client 调用、repository 数据访问、复核队列
+  ├─ C：generator 出题、judge 判题、sandbox 编译运行、prompts 提示词
+        │
+        ▼
+外部依赖
+  ├─ SQLite 持久化
+  ├─ OpenAI 兼容大模型 API（可切换 mock）
+  └─ gcc 编译器（仅编程题判题需要）
+```
+
+设计原则：
+
+- **确定性优先**：统计用 SQL 聚合，判题用字符串归一化 + 精确匹配，不依赖模型生成统计/判分。
+- **坏数据不进库**：请求参数和模型输出双层校验，失败返回 422/502/503，不写脏数据。
+- **答案不出服务端**：`ExercisePublic` 与 `Exercise` 分离，前端拿不到 `answer`、`test_cases`、`explanation`。
+- **分类失败不能让录入失败**：模型不可用时降级 + 强制复核，最差也能存题。
+- **低置信度隔离**：`need_review=1` 的数据不进入薄弱点统计。
+- **可复现**：`temperature=0`、固定标注集、固定提示词版本、脚本生成评测报告。
+
+---
+
+## 四、环境搭建与启动步骤
+
+### 4.1 环境要求
+
+- Python 3.10+
+- 现代浏览器（Chrome / Edge）
+- 可选：gcc（仅编程题判题需要）
+- 可选：Docker / Docker Compose
+
+### 4.2 创建虚拟环境与安装依赖
 
 ```bash
 python -m venv .venv
 
 # Windows
 .venv\Scripts\activate
+
 # macOS / Linux
 source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-### 1.2 配置模型（可选）
+### 4.3 配置环境变量
 
 ```bash
-cp .env.example .env
-# Windows: copy .env.example .env
+copy .env.example .env      # Windows
+cp .env.example .env        # macOS / Linux
 ```
 
-编辑 `.env`：
+编辑 `.env`，至少配置：
 
-```dotenv
-LLM_BASE_URL=https://api.deepseek.com/v1
-LLM_API_KEY=你的 Key
-LLM_MODEL=deepseek-chat
-ALLOW_RULE_FALLBACK=true
+```text
+LLM_BASE_URL=...
+LLM_API_KEY=...
+LLM_MODEL=...
 ```
 
-- **填了 Key**：自动走真实模型。
-- **没填 Key 且 `ALLOW_RULE_FALLBACK=true`**：进入**离线演示模式**，题目/归类/问答使用确定性占位内容；前端会显示明显标识。
-- **没填 Key 且 `ALLOW_RULE_FALLBACK=false`**：出题/问答等需要模型的功能返回 503，但错题列表、统计等仍可使用。
+说明：`LLM_BASE_URL` 是否需要带 `/v1` 取决于服务商；密钥不硬编码、不进 Git、不返回前端。未配置 Key 时 A 服务走规则降级，C 服务出题返回 `LLM_UNAVAILABLE`，前端改用内置题库兜底。
 
-### 1.3 一键启动
+### 4.4 安装 C 编译器（编程题判题需要）
+
+- Linux / Docker：`apt install gcc`
+- Windows：`winget install BrechtSanders.WinLibs.POSIX.UCRT`
+- 找不到编译器时，`/api/health` 返回 `compiler: false`，编程题判题返回 503；选择题/填空题照常。
+
+### 4.5 初始化数据库与示例数据
 
 ```bash
-# Linux / macOS / Windows Git Bash
-bash run.sh
+python seed_data.py
 ```
 
-Windows 原生命令行：
+或 B 模块数据自检：
 
-```bat
-run.bat
+```bash
+python scripts/check_dataset.py
 ```
 
-启动后：
+建表使用 `CREATE TABLE IF NOT EXISTS`，种子脚本按唯一键先查后插或 `INSERT OR IGNORE`，保证可重复执行。数据库文件运行时自动生成，不提交仓库。
 
-| 服务 | 地址 |
-|---|---|
-| Streamlit 前端 | <http://127.0.0.1:8501> |
-| FastAPI 后端 | <http://127.0.0.1:8000> |
-| Swagger 文档 | <http://127.0.0.1:8000/docs> |
-| 健康检查 | <http://127.0.0.1:8000/api/health> |
+### 4.6 启动后端服务
 
-> `run.sh` / `run.bat` 会同时启动后端和前端；按 `Ctrl+C` 会同时停止（`run.bat` 会关闭后端窗口）。
-> 如果端口被占用，可以设置环境变量：`BACKEND_PORT=8010 STREAMLIT_PORT=8510 bash run.sh`。
+**A 服务（问答 / 错题，端口 8001）**：
 
-### 1.4 Docker 启动
+```bash
+cd c-tutor-src
+uvicorn app.main:app --port 8001 --reload
+```
+
+**C 服务（出题 / 判题，端口 8000）**：
+
+```bash
+uvicorn app.main:app --port 8000 --reload
+```
+
+打开 Swagger 验证：
+
+```text
+http://127.0.0.1:8001/docs
+http://127.0.0.1:8000/docs
+```
+
+### 4.7 打开前端
+
+前端为静态 HTML，双击即可用浏览器打开，无需构建、无需安装前端依赖。
+
+- 问答、录错题、错题列表：需 A 服务（8001）已启动。
+- 巩固练习、学习统计：不依赖后端，双击即可演示。
+- B 模块页面可用标准库服务器：`python scripts/serve.py`；有 FastAPI 时也可走 `uvicorn app.main:app --port 8000`。
+
+### 4.8 无 API Key 的离线演示
+
+```bash
+# 终端 1：启动假模型（OpenAI 兼容）
+python scripts/mock_llm_server.py --port 8130
+
+# 终端 2：指向假模型
+set LLM_BASE_URL=http://127.0.0.1:8130/v1   # macOS/Linux: export ...
+set LLM_API_KEY=mock
+set LLM_MODEL=mock
+
+python scripts/demo_cli.py --kp loop --difficulty 2 --answer A
+python scripts/demo_cli.py --kp loop --difficulty 3 --type code --code @my_solution.c
+```
+
+### 4.9 Docker 复现
 
 ```bash
 docker compose up --build
 ```
 
-Docker 网络里前端不能写 `127.0.0.1` 访问后端，因此 `docker-compose.yml` 给 `frontend` 服务注入了：
+要求：
 
-```yaml
-environment:
-  - BACKEND_URL=http://backend:8000
-```
+- Dockerfile 基于 `python:3.11-slim`，安装 `requirements.txt`，镜像内加 gcc。
+- `docker-compose.yml` 把 `./data/` 挂载到容器内数据库目录，容器重启后数据仍在。
+- `.gitignore` 包含 `.env`、`__pycache__/`、`*.db`、`.venv/`。
+- README 启动命令与实际一致，评审按文档从零执行。
 
-`frontend/common.py` 的解析顺序是：
-
-1. `BACKEND_URL`（Docker Compose）
-2. `C_TUTOR_API_BASE`（本地 `run.sh`）
-3. `http://127.0.0.1:8000`（本机默认）
-
-如果页面仍显示“无法连接后端”，先检查：
-
-```bash
-docker compose ps
-docker compose logs -f backend
-docker compose exec frontend python -c "import os; print(os.getenv('BACKEND_URL'))"
-```
-
----
-
-## 2. 目录结构
-
-```text
-.
-├─ main.py                     # 唯一 FastAPI 入口（挂载 C + A 全部路由）
-├─ app/                        # C 域：出题、判题、沙箱、SQLite store
-│  ├─ c_api.py                 # /api/* 路由
-│  ├─ db.py                    # 统一 SQLite schema
-│  ├─ generator.py             # 出题流水线（含离线兜底）
-│  ├─ store.py                 # 题目/判题记录持久化
-│  ├─ catalog.py               # 18 知识点 + 旧 8 id 别名
-│  ├─ config.py                # 统一配置
-│  └─ ...
-├─ ctutor/                     # A 域：错题归类、问答、旧接口
-│  ├─ api.py                   # /wrong-question /ask /weak-points ...
-│  ├─ services/classifier.py   # 18 知识点分类器
-│  ├─ db/repository.py         # 统一 wrong_questions 表访问
-│  └─ ...
-├─ frontend/                   # Streamlit 多页应用
-│  ├─ app.py                   # st.navigation + st.Page
-│  ├─ common.py                # HTTP 客户端 / 状态 / 展示工具
-│  ├─ style.css                # 少量主题 CSS
-│  └─ pages/                   # home / ask / mistake_add / mistakes / practice / stats
-├─ .streamlit/config.toml      # 深色主题
-├─ data/
-│  ├─ knowledge_points.json    # 18 个 C01–C18（主数据）
-│  └─ c_tutor.db               # 运行时生成，不提交
-├─ prompts/classify.md         # 错题归类提示词
-├─ legacy_html/                # 原 6 个 HTML + 旧 style.css 备份
-├─ legacy_backend/             # 根目录误放副本 + 旧 C main 备份
-├─ c-tutor-src/                # 合并前的 A 模块资料（legacy，不参与运行）
-├─ run.sh
-├─ run.bat
-├─ requirements.txt
-└─ CHANGELOG.md
-```
-
-### 关于 `c-tutor-src/`
-
-它保留了合并前的 A 模块文档、数据、提示词和测试，方便追溯；**运行时不导入它**。
-新的 A 运行时代码在 `ctutor/`，新数据在根目录 `data/`，新提示词在 `prompts/`。
-
----
-
-## 3. 页面
-
-| Streamlit 页面 | 原 HTML | 功能 |
-|---|---|---|
-| `frontend/pages/home.py` | `index.html` | 首页、快捷入口、后端/模型状态、接口自检 |
-| `frontend/pages/ask.py` | `askanswer.html` | 输入 C 语言问题，调用 `/ask`，展示回答 |
-| `frontend/pages/mistake_add.py` | `mistake-add.html` | 自动归类或手动指定知识点，调用 `/wrong-question` |
-| `frontend/pages/mistakes.py` | `mistake-list.html` | 错题列表、知识点筛选、刷新 |
-| `frontend/pages/practice.py` | `pratice.html` | 按知识点/薄弱点生成单选题，提交判题，兼容旧接口 |
-| `frontend/pages/stats.py` | `stats.html` | 正确率、知识点统计、薄弱点、清空练习记录 |
-
-原 HTML 已移到 `legacy_html/`，没有删除。原 `pratice.html` 的空题库问题已由后端 `/api/exercises` 替代。
-
-### JS 交互的等价实现
-
-| 原交互 | Streamlit 实现 |
-|---|---|
-| `onclick` / `onload` | `st.button` / 页面 rerun |
-| `fetch` | 服务端 `httpx` 调用（`frontend/common.py`） |
-| 输入表单 | `st.form` / `st.text_area` / `st.selectbox` |
-| 当前题目、当前回答 | `st.session_state` |
-| `alert` / `confirm` | `st.warning` / `st.error` / 勾选确认 |
-| `innerHTML` 卡片 | `st.container(border=True)` + `st.write`（自动转义） |
-| `localStorage` 进度 | 后端 SQLite `attempts` 表 |
-| 清空记录 | `POST /api/stats/reset` + 勾选确认 |
-
-**没有使用 iframe**，所有页面都是原生 Streamlit 组件。
-
----
-
-## 4. API
-
-统一后端端口 `8000`。原有路径全部保留。
-
-### 4.1 C：出题 / 判题
-
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| GET | `/` | 服务信息 |
-| GET | `/api/health` | 健康检查、编译器、18 知识点、离线模式 |
-| GET | `/api/knowledge-points` | 18 个知识点（C01–C18） |
-| POST | `/api/exercises` | 生成题目；`{knowledge_point_id, difficulty:1-5, type?, weak_points?, recent_stems?}` |
-| POST | `/api/exercises/{exercise_id}/submit` | 判题；选择题传 `answer`，编程题传 `code` |
-| GET | `/api/stats` | 按知识点聚合练习正确率 |
-| POST | `/api/stats/reset` | 清空练习记录（新增，供前端“清空记录”使用） |
-
-### 4.2 A：错题 / 问答
-
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| GET | `/ping` | 健康检查 |
-| GET | `/config` | 配置脱敏信息（是否离线、模型、数据库路径） |
-| GET | `/config/test` | 模型连通性测试；离线时返回 `ok=false` 而不是 500 |
-| POST | `/wrong-question` | 录入错题；`knowledge_point_id` 为空时自动归类 |
-| GET | `/weak-points` | 错题按知识点计数 |
-| POST | `/generate-exercise` | 旧版出题接口（返回 4 个字符串选项） |
-| POST | `/judge` | 旧版判题接口（A/B/C/D 归一化） |
-| POST | `/ask` | C 语言问答 |
-| GET | `/wrong-questions?limit=50` | 错题列表 |
-
-### 4.3 知识点兼容
-
-主数据是 **18 个 C01–C18**。旧 8 个英文 id 仍可作为入参：
-
-```text
-var_type → C01    operator → C02    io → C03       branch → C04
-loop     → C05    array    → C08    string → C10   function → C06
-```
-
-`/api/knowledge-points` 与 `/weak-points` 统一返回 C01–C18。
-
----
-
-## 5. 数据与统计
-
-- 数据库：`data/c_tutor.db`（首次启动自动创建）
-- 表：
-  - `wrong_questions`：错题、归类结果、人工指定、复核标记
-  - `exercises`：生成题目
-  - `attempts`：判题记录
-  - `knowledge_points`：18 知识点同步
-  - `llm_cache`：分类器 LLM 缓存
-- 统计页读取 `/api/stats`（练习正确率）和 `/weak-points`（错题计数），不再使用浏览器 `localStorage`。
-- 重启服务后错题、题目、练习记录仍然存在。
-- 建议只跑 **1 个 uvicorn worker**：SQLite 与进程内缓存更适合单 worker 的课堂演示。
-
----
-
-## 6. 主题
-
-- `.streamlit/config.toml` 设置深色主题：深海军蓝背景 + 蓝紫主色。
-- `frontend/style.css` 只处理颜色、字体、圆角、按钮和卡片边框；**没有用 `!important` 改 DOM 布局**。
-- 卡片统一使用 `st.container(border=True)`，不依赖脆弱的 Streamlit 内部 class。
-
-当前项目没有参考截图；首版按“深色、卡片、留白”实现，可根据截图继续调整。
-
----
-
-## 7. 测试
+### 4.10 跑测试
 
 ```bash
 pytest -q
 ```
 
-当前结果（Windows，已安装 gcc）：
+B 模块也可：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+测试不需要 API Key 和联网，模型调用用 monkeypatch 假造；没有 gcc 时编程题相关用例自动 skip。
+
+### 4.11 评测
+
+```bash
+# 出题评测：接真模型
+python scripts/eval_generation.py --n 30 --out docs/eval-real.md
+
+# 归类评测：关键词基线
+python scripts/eval_classify.py --engine rule --verbose
+
+# 归类评测：真实模型
+python scripts/eval_classify.py --engine llm --verbose
+```
+
+真实模型准确率必须自己跑，不要抄文档示例值。`docs/eval-mock.md` 是 mock 数据样例，接真模型后必须重跑替换。
+
+---
+
+## 五、功能清单与验证方式
+
+| 功能 | 说明 | 验证方式 |
+|---|---|---|
+| 健康检查 | 服务状态、编译器是否可用 | `GET /api/health` 或 `/ping` |
+| 知识点列表 | 前端下拉框数据源 | `GET /api/knowledge-points` |
+| AI 问答 | 输入 C 语言问题，返回回答；无 Key 降级 | `POST /ask`；Swagger |
+| 错题录入 | 题目、我的答案、正确答案、错因、知识点 | `POST /wrong-question`；前端录入页 |
+| 错题列表 | 回看全部错题，知识点中文展示 | `GET /wrong-questions`；前端列表页 |
+| 自动归类 | 返回 `kp_id`、`qtype`、`confidence`、`evidence` | `POST /api/mistakes`；`scripts/try_classify.py` |
+| 人工复核队列 | 低置信度/C18/降级数据待确认 | `GET /api/mistakes/review`；页面 `GET /review` |
+| 复核确认 | 人工改正知识点，清复核标记 | `POST /api/mistakes/{id}/confirm` |
+| 薄弱点统计 | SQL 聚合错题数量排名，排除 `need_review=1` | `GET /weak-points` 或 `/api/stats` |
+| 出题 | 按知识点/难度生成题目，不返回答案 | `POST /generate-exercise` / `POST /api/exercises` |
+| 判题 | 单选/填空/编程题判题，返回可解释结果 | `POST /api/exercises/{id}/submit` |
+| 编程题沙箱 | gcc 编译运行，超时/资源限制/目录隔离 | 编程题用例；无 gcc 返回 503 |
+| 数据强校验 | 选项必须 4 个、答案 A/B/C/D、题型字段匹配 | schema 测试；非法请求 422 |
+| 学习统计 | 练习次数、答对次数、正确率、掌握程度 | `stats.html` 读取 `localStorage` |
+| 页面演示 | 首页、问答、录错题、错题列表、巩固练习、统计 | 双击 HTML；`python scripts/serve.py`；XSS/404 测试 |
+| 评测报告 | 归类准确率、分知识点 P/R/F1、混淆对、难例 | `docs/eval_report.md`；`eval_classify.py` |
+| 出题评测 | 成功率、首轮通过率、P95、失败原因 | `scripts/eval_generation.py` |
+| 环境隔离 | 密钥通过 `.env` 加载 | 检查 `.env` 未进 Git；启动校验 |
+| 数据库持久化 | 重启后数据存活，自动建表幂等 | 重启服务验证；`init_db` 幂等测试 |
+
+核心错误码约定：
+
+- `422`：参数/生成结果不合法，可重试；前端显示“换一题”或提示改参数。
+- `404`：题目/错题不存在。
+- `502`：模型不可用。
+- `503`：服务器缺编译器，只影响编程题。
+- `500`：代码 bug 或数据库写失败，详细堆栈只写日志，不泄露密钥与 SQL。
+
+---
+
+## 六、目录结构
 
 ```text
-45 passed
+project/
+├── app/
+│   ├── main.py              # FastAPI 入口
+│   ├── database.py          # SQLite 连接与建表
+│   ├── models.py            # Pydantic 模型
+│   ├── llm_client.py        # LLM 调用、JSON 提取、重试
+│   ├── schemas.py           # Exercise / ExercisePublic / JudgeResult
+│   ├── prompts.py           # 出题提示词
+│   ├── generator.py         # 出题 → 解析 → 校验 → 自检 → 重试
+│   ├── judge.py             # 三类题型判题
+│   ├── sandbox.py           # gcc 编译运行
+│   ├── catalog.py           # 加载知识点 JSON
+│   ├── store.py             # 内存存储占位，等 SQLite 替换
+│   ├── services/
+│   │   ├── stats.py         # SQL 聚合统计
+│   │   ├── judge.py         # 答案归一化与精确判题
+│   │   ├── classifier.py    # 归类主流程 + 降级 + 复核队列
+│   │   └── llm_client.py    # 超时/重试/缓存/耗时统计
+│   ├── db/
+│   │   ├── schema.sql
+│   │   └── repository.py
+│   └── ui/
+│       └── streamlit_app.py
+├── frontend/
+│   ├── index.html
+│   ├── asksanswer.html
+│   ├── mistake-add.html
+│   ├── mistake-list.html
+│   ├── practice.html
+│   ├── stats.html
+│   └── style.css
+├── data/
+│   ├── knowledge_points.json
+│   ├── mistakes_labeled.jsonl
+│   ├── out_of_scope.jsonl
+│   └── sample_wrong_questions.json
+├── prompts/classify.md
+├── scripts/
+├── tests/
+├── docs/
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── .env.example
+└── README.md
 ```
 
-未安装 gcc 时，6 条编程题用例会自动跳过，其余测试仍会执行。`pytest.ini` 只收集根目录 `tests/`；`c-tutor-src/tests` 是合并前资料，不参与新测试。
-
-### 编译器 / 编程题
-
-Windows 开发机已安装 gcc，`/api/health` 返回 `compiler: true`。Docker 基础镜像默认不带 gcc，因此容器里的编程题提交会返回 **503 COMPILER_UNAVAILABLE**；如果需要在容器里判编程题，应在 Dockerfile 中额外安装 gcc。影响范围：
-
-- 编程题提交返回 **503 COMPILER_UNAVAILABLE**；
-- 选择题、填空题、问答、错题、统计均不受影响。
-
-安装 gcc 后重启后端即可；Windows 可以用：
-
-```powershell
-winget install BrechtSanders.WinLibs.POSIX.UCRT
-```
+> 实际目录名可能因仓库而异（如 `1-Complete-source-code/`、`2.Dockerfile/`、`3.Sample data and usage/`、`5.Project documents/`、`6.Defense presentation PPT/`），以仓库实际结构为准。
 
 ---
 
-## 8. 已知限制
+## 七、示例数据与演示场景
 
-1. **离线模式是确定性占位内容**，不是真实模型回答；前端会显示“离线演示模式”。
-2. **没有 gcc 时不能判编程题**，但本项目的 Streamlit 练习页只使用单选题。
-3. **没有用户系统**：错题和统计固定使用 `user_id="demo"`。
-4. **没有鉴权**：CORS 为开发方便放开 `*`，不要直接暴露到公网。
-5. **单进程演示优先**：不建议多 worker 同时写 SQLite。
-6. **旧 `c-tutor-src/` 不参与运行**；它的旧测试与旧 `app` 包不会再被根目录 `pytest` 收集。
-7. **原 HTML 是浅色主题**，已归档到 `legacy_html/`；新 Streamlit 前端是深色主题。
+### 7.1 示例数据
+
+- `data/sample_wrong_questions.json`：至少 12~15 条 C 语言错题，覆盖 6~8 个知识点。
+- 高频易错点：`scanf` 漏 `&`、`sizeof` 与 `strlen` 区别、`swap` 值传递、指针未初始化、数组越界、`switch` 漏 `break`、`char *` 字符串不可修改。
+- `data/knowledge_points.json`：18 个知识点，包含 `id`、`name`、`description`、`typical_mistakes`、分组。
+- `data/mistakes_labeled.jsonl`：60 条标注错题，含 16 条难例；`data/out_of_scope.jsonl`：6 条超纲样本。
+
+### 7.2 答辩演示流程
+
+| 步骤 | 操作 | 预期效果 |
+|---|---|---|
+| 1 | 打开首页 `index.html` | 展示功能入口 |
+| 2 | 进入 AI 问答，输入“指针和数组有什么区别？” | 返回回答，展示即时答疑 |
+| 3 | 录入错题：`char s[] = "hello"; printf("%d", strlen(s));` 答案是 5 还是 6？ | 归类到 `kp_08`（字符数组与字符串），保存成功 |
+| 4 | 错题列表刷新 | 看到刚录错题，知识点显示中文 |
+| 5 | 薄弱点展示 | 展示 `kp_08: 3, kp_12: 2, kp_03: 2`，说明字符串和指针最薄弱 |
+| 6 | 选择 `kp_08` 生成练习 | 返回关于 `sizeof` 与 `strlen` 区别的选择题 |
+| 7 | 作答并提交 | 显示对错与解析 |
+| 8 | 学习统计刷新 | 表格显示练习次数、正确率、掌握程度 |
+
+演示话术要点：
+
+- 强调“错题 → 定位薄弱知识点 → 针对性练习 → 统计反馈”的闭环。
+- 知识点页面用中文、传后端用英文代号；18 个知识点不是教材目录，而是 C 语言真实易错点。
+- 统计和判分用 SQL 和精确匹配，保证每次演示结果一致；大模型只做“错题文本 → 标签”和“标签 → 受约束选择题”。
+- 无 API Key 时问答走规则降级，C 服务不可用时前端用内置题库兜底，主流程仍可完整演示。
 
 ---
 
-## 9. 常见问题
+## 八、已知限制与后续计划
 
-### `bash run.sh` 提示找不到 Python / 依赖
+- 内存存储 `store.py` 目前是占位，等 A 的 SQLite 实现替换，接口保持不变。
+- 知识点目前有 8 条示例，等 B 的 18 条 JSON 覆盖。
+- 题干去重尚未实现，目前只把最近题干塞进提示词。
+- 判题沙箱目前是临时目录 + 超时 + POSIX 资源限制，后续迁入 Docker。
+- D 前端 6 页面已完成；B 的错题本/复核页可独立运行，后续统一入口。
+- 归类评测集目标扩到 120 条，每知识点 ≥5 条，C05/C18 各 ≥10 条。
+- `docs/eval.md` 中轮次 1~3 的真实模型准确率、Kappa 等待填。
+- `docs/eval-mock.md` 是 mock 数据样例，接真模型后必须重跑替换。
+- 练习进度存 `localStorage`，跨设备同步需后端新增进度接口。
 
-```bash
-python -m pip install -r requirements.txt
-# 或指定解释器
-PYTHON=/path/to/python bash run.sh
-```
+---
 
-Windows 如果 `bash` 指向 WSL 且 WSL 不可用，请直接运行 `run.bat`。
+## 九、快速验收清单
 
-### 端口被占用
-
-```bash
-BACKEND_PORT=8010 STREAMLIT_PORT=8510 bash run.sh
-```
-
-### 后端启动但页面显示“无法连接后端”
-
-确认 `http://127.0.0.1:8000/api/health` 可访问；Streamlit 通过服务端请求后端，默认使用 `http://127.0.0.1:8000`。如果改了端口，`run.sh` 会自动设置 `C_TUTOR_API_BASE`。
-
-### 页面显示“离线演示模式”
-
-没有配置 `LLM_API_KEY`。填入 `.env` 后重启后端即可；不需要改前端。
-
-### 数据库想重置
-
-停止服务后删除 `data/c_tutor.db`，再启动会自动重建。该文件已在 `.gitignore` 中。
+- [ ] `pytest -q` 全绿。
+- [ ] B 模块 `python -m unittest discover -s tests` 全绿。
+- [ ] `python scripts/check_dataset.py` 通过。
+- [ ] `python scripts/serve.py` 能打开错题本和待确认页，完成一次录入 + 一次确认。
+- [ ] Swagger `/docs` 可完成“出题 → 判题”链路。
+- [ ] 无 API Key 时可用 mock 模型演示 422/503。
+- [ ] `.env` 未进 Git，`.env.example` 在。
+- [ ] `docs/eval_report.md` 的数字是最后一次脚本跑出来的，不是手写。
+- [ ] 容器重启后 SQLite 数据仍在，`init_db` 幂等。
+- [ ] 归类复核页能改分类并刷新列表。
+- [ ] 前端 6 个页面可打开，录错题 → 列表 → 练习 → 统计闭环可演示。
+- [ ] Docker 镜像内加 gcc；无 gcc 时编程题返回 503，不误判。
