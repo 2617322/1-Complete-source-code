@@ -22,7 +22,8 @@ def test_knowledge_points_list():
     resp = client.get("/api/knowledge-points")
     assert resp.status_code == 200
     ids = [item["id"] for item in resp.json()]
-    assert "loop" in ids
+    assert "C05" in ids
+    assert "loop" not in ids  # 旧英文 id 通过 /api/exercises 入参兼容，不再出现在目录里
     assert all("name" in item for item in resp.json())
 
 

@@ -1,0 +1,120 @@
+/* 深色卡片主题：只处理颜色、字体、圆角和按钮，不改 DOM 布局。 */
+:root {
+  --ink: #e8eef7;
+  --muted: #96a3b8;
+  --panel: #111823;
+  --panel-2: #0c121b;
+  --line: #243044;
+  --brand: #7c9cff;
+  --brand-soft: #1a2540;
+}
+
+html, body, [class*="css"] {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.stApp {
+  color: var(--ink);
+  background:
+    radial-gradient(900px 500px at 15% -10%, #17233a 0%, transparent 60%),
+    radial-gradient(700px 450px at 100% 0%, #201a36 0%, transparent 55%),
+    #0a0f16;
+}
+
+[data-testid="stSidebar"] {
+  background: #0b111a;
+  border-right: 1px solid var(--line);
+}
+
+[data-testid="stSidebar"] * {
+  color: var(--ink);
+}
+
+[data-testid="stHeader"] {
+  background: transparent;
+}
+
+h1, h2, h3 {
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+p, label, .stMarkdown {
+  color: var(--ink);
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] * {
+  color: var(--muted);
+}
+
+/* 卡片：st.container(border=True) */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: linear-gradient(180deg, #121a26 0%, #0f1621 100%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+/* 按钮 */
+.stButton > button,
+.stFormSubmitButton > button,
+.stDownloadButton > button {
+  border-radius: 12px;
+  border: 1px solid #30405a;
+  font-weight: 600;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover,
+.stDownloadButton > button:hover {
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"] {
+  background: linear-gradient(135deg, #5d7ef0, #8a6cf0);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* 输入框 / 下拉框：只改颜色和圆角 */
+input, textarea,
+[data-baseweb="select"] > div {
+  background: #0d141e;
+  border-color: var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+/* 侧边栏导航选中态 */
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+  background: var(--brand-soft);
+  border-radius: 10px;
+}
+
+/* 指标数值 */
+[data-testid="stMetricValue"] {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+[data-testid="stMetricLabel"] {
+  color: var(--muted);
+}
+
+/* 表格 / 代码块 */
+[data-testid="stDataFrame"] {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+pre, code {
+  border-radius: 10px;
+}
+
+hr {
+  border-color: var(--line);
+}

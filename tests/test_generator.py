@@ -20,7 +20,7 @@ def test_success_first_try(monkeypatch):
     monkeypatch.setattr(generator.llm, "chat", lambda messages: json.dumps(VALID_CHOICE))
     ex, meta = generator.generate(_req())
     assert ex.type == "single_choice"
-    assert ex.knowledge_point_id == "loop"
+    assert ex.knowledge_point_id == "C05"
     assert meta["attempts"] == 1
 
 

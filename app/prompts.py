@@ -109,7 +109,7 @@ def example_payload() -> str:
     """给文档和前端展示用的示例，避免手写 JSON 出错。"""
     return json.dumps(
         {
-            "knowledge_point_id": "loop",
+            "knowledge_point_id": "C05",
             "type": "single_choice",
             "difficulty": 2,
             "stem": "下面程序的输出是什么？",

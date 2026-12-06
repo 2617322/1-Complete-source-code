@@ -11,8 +11,8 @@ import re
 
 from pydantic import ValidationError
 
-from . import catalog, judge, llm
-from .config import settings
+from . import catalog, judge, llm, offline
+from .config import allow_rule_fallback, settings
 from .prompts import build_messages, build_retry_message
 from .schemas import Exercise, GenerateRequest
 
@@ -59,11 +59,26 @@ def _repair(data: dict, req: GenerateRequest) -> dict:
 
 def generate(req: GenerateRequest) -> tuple[Exercise, dict]:
     """返回 (题目, 元信息)。元信息包含尝试次数、警告，便于日志与答辩展示。"""
+    # 兼容旧英文 id，并让生成结果统一落在 C01–C18 上。
+    req = req.model_copy(
+        update={"knowledge_point_id": catalog.normalize(req.knowledge_point_id)}
+    )
     kp = catalog.get(req.knowledge_point_id)
     if kp is None:
         raise GenerationError([f"知识点不存在：{req.knowledge_point_id}"], 0)
 
     ex_type = req.type or "single_choice"
+
+    # 没有 Key 且允许兜底：返回结构合法的离线示例，保证课堂演示可用。
+    if allow_rule_fallback():
+        exercise = offline.make_exercise(kp, req.difficulty, ex_type)
+        return exercise, {
+            "attempts": 0,
+            "warnings": ["未配置 LLM_API_KEY，使用离线示例题"],
+            "offline": True,
+            "raw_length": 0,
+        }
+
     base_messages = build_messages(
         kp,
         req.difficulty,

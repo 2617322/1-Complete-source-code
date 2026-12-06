@@ -1,0 +1,2 @@
+-- Deprecated: the merged project uses the unified schema in ../../app/db.py.
+-- Kept only for historical reference; no runtime code reads this file.
